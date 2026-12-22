@@ -4,7 +4,7 @@ import sys
 import pygame as pg
 
 
-WIDTH, HEIGHT = 650,1100  # ウィンドウの大きさ
+WIDTH, HEIGHT = 650,800  # ウィンドウの大きさ
 FPS = 50
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
@@ -15,7 +15,7 @@ class Background:
     """
     def __init__(self) -> None:
         # : 背景画像を読み込む
-        self.bg_img = pg.transform.scale(pg.image.load("fig/pg_bg.jpg"), (WIDTH, HEIGHT))
+        self.bg_img = pg.transform.scale(pg.image.load("fig2/bg_space.png"), (WIDTH, HEIGHT))
         # つなぎ目を消すため、上下反転した画像も用意する
         self.bg_img_flip = pg.transform.flip(self.bg_img, False, True)
         self.bg_y = 0      # : スクロール用のY座標
