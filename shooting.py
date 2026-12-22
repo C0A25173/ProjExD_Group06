@@ -58,6 +58,7 @@ class Bird:
             x += speed
 
         self.rect.move_ip((x, y))
+        self.rect.clamp_ip(pg.Rect(0, 0, WIDTH, HEIGHT))  #: 画面外に出ないようにする
         screen.blit(self.img, self.rect)
 
 
