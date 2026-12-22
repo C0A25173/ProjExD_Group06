@@ -169,6 +169,7 @@ def main() -> None:
         bullets.update()
         bullets.draw(screen)
         enemies.update()
+        pg.sprite.groupcollide(enemies, bullets, True, True)  #敵機と弾の衝突判定
         enemies.draw(screen)
         score.update(screen)
 
