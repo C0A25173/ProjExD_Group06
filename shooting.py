@@ -132,6 +132,7 @@ class Enemy(pg.sprite.Sprite):
         x = random.randint(half, WIDTH - half)  # 左右にはみ出さない位置
         self.rect = self.image.get_rect(midbottom=(x, 0))
         self.speed = speed
+        self.name = name  # 爆発画像を選ぶために保持する
 
     def update(self) -> None:
         """
@@ -139,6 +140,34 @@ class Enemy(pg.sprite.Sprite):
         """
         self.rect.move_ip(0, self.speed)
         if self.rect.top > HEIGHT:
+            self.kill()
+
+class Explosion(pg.sprite.Sprite):
+    """
+    敵機の爆発アニメーションに関するクラス
+    """
+    def __init__(self, enemy: Enemy) -> None:
+        """
+        引数 enemy：撃墜された敵機
+        """
+        super().__init__()
+        base = enemy.name.split("_")[0]  # enemy3_n2はenemy3にする
+        num = 5 if base == "enemy3" else 4  # コマ数
+        self.images = [pg.image.load(f"fig2/{base}_down{i}.png").convert_alpha()
+                       for i in range(1, num + 1)]
+        self.image = self.images[0]
+        self.rect = self.image.get_rect(center=enemy.rect.center)
+        self.timer = 0
+
+    def update(self) -> None:
+        """
+        5フレームごとに画像を切り替え，最後まで表示したら削除する
+        """
+        self.timer += 1
+        index = self.timer // 5
+        if index < len(self.images):
+            self.image = self.images[index]
+        else:
             self.kill()
 
 class Score:
@@ -166,6 +195,9 @@ def main() -> None:
     bullets = pg.sprite.Group()
     weapon = AutoShooter(interval=25, speed=7)  #初期の弾速を設定する
     enemies = pg.sprite.Group()
+
+    explosions = pg.sprite.Group()
+    
     score = Score()
     tmr = 0
 
@@ -189,8 +221,12 @@ def main() -> None:
         bullets.update()
         bullets.draw(screen)
         enemies.update()
-        pg.sprite.groupcollide(enemies, bullets, True, True)  #敵機と弾の衝突判定
+        hits = pg.sprite.groupcollide(enemies, bullets, True, True)  # 敵機と弾の衝突判定
+        for enemy in hits:
+            explosions.add(Explosion(enemy))    
         enemies.draw(screen)
+        explosions.update()
+        explosions.draw(screen)
         score.update(screen)
 
         pg.display.update()
