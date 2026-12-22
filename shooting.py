@@ -172,15 +172,21 @@ class Explosion(pg.sprite.Sprite):
 
 class Score:
     """
-    スコアに関するクラス（担当：チョウ）
+    スコアに関するクラス(松岡)
     """
     def __init__(self) -> None:
         # : フォントとスコアの初期値を設定する
-        pass
+        self.font = pg.font.Font(None, 50)
+        self.color = (0, 0, 255)
+        self.value = 0
+        self.image = self.font.render(f"Score: {self.value}", 0, self.color)
+        self.rect = self.image.get_rect()
+        self.rect.center = 100, HEIGHT-70
 
     def update(self, screen: pg.Surface) -> None:
         # スコアを描画する
-        pass
+        self.image = self.font.render(f"Score: {self.value}", 0, self.color)
+        screen.blit(self.image, self.rect)
 
 
 def main() -> None:
@@ -223,6 +229,7 @@ def main() -> None:
         enemies.update()
         hits = pg.sprite.groupcollide(enemies, bullets, True, True)  # 敵機と弾の衝突判定
         for enemy in hits:
+            score.value += 10  # 敵機をたおしたらスコア＋10 
             explosions.add(Explosion(enemy))    
         enemies.draw(screen)
         explosions.update()
