@@ -14,18 +14,12 @@ class Background:
     背景に関するクラス
     """
     def __init__(self) -> None:
-        """
-        背景画像を読み込み，ウィンドウの大きさに合わせる
-        """
-        img = pg.image.load("fig/pg_bg.jpg")
-        self.image = pg.transform.scale(img, (WIDTH, HEIGHT))
+        # : 背景画像を読み込む
+        pass
 
     def update(self, screen: pg.Surface) -> None:
-        """
-        背景を描画する
-        引数 screen：画面Surface
-        """
-        screen.blit(self.image, (0, 0))
+        # : 背景を動かして描画する
+        pass
 
 
 class Bird:
@@ -33,18 +27,51 @@ class Bird:
     自機（こうかとん）に関するクラス
     """
     def __init__(self) -> None:
-        """
-        こうかとん画像を読み込み，画面下部の中央に配置する
-        """
-        self.image = pg.image.load("fig/3.png")
-        self.rect = self.image.get_rect(center=(WIDTH // 2, HEIGHT - 100))
+        # : こうかとん画像を読み込む
+        self.rect = pg.Rect(WIDTH // 2, HEIGHT - 100, 50, 50)  # 仮の位置
 
     def update(self, screen: pg.Surface) -> None:
-        """
-        こうかとんを描画する
-        引数 screen：画面Surface
-        """
-        screen.blit(self.image, self.rect)
+        # : こうかとんを移動させて描画する
+        pass
+
+
+class Bullet(pg.sprite.Sprite):
+    """
+    弾に関するクラス
+    """
+    def __init__(self, bird: Bird) -> None:
+        super().__init__()
+        # : self.image と self.rect を作る
+
+    def update(self) -> None:
+        # : 弾を移動させ，画面外に出たら削除する
+        pass
+
+
+class Enemy(pg.sprite.Sprite):
+    """
+    敵機に関するクラス（担当：CAI）
+    """
+    def __init__(self) -> None:
+        super().__init__()
+        # : self.image と self.rect を作る
+
+    def update(self) -> None:
+        # : 敵機を移動させ，画面外に出たら削除する
+        pass
+
+
+class Score:
+    """
+    スコアに関するクラス（担当：チョウ）
+    """
+    def __init__(self) -> None:
+        # : フォントとスコアの初期値を設定する
+        pass
+
+    def update(self, screen: pg.Surface) -> None:
+        # スコアを描画する
+        pass
 
 
 def main() -> None:
@@ -56,15 +83,31 @@ def main() -> None:
     clock = pg.time.Clock()
     background = Background()
     bird = Bird()
+    bullets = pg.sprite.Group()
+    enemies = pg.sprite.Group()
+    score = Score()
+    tmr = 0
 
     while True:
         for event in pg.event.get():
             if event.type == pg.QUIT:
                 return
 
+        # : 弾を自動で発射する
+
+        # : 敵機を出現させる
+
+        screen.fill((0, 0, 0))
         background.update(screen)
         bird.update(screen)
+        bullets.update()
+        bullets.draw(screen)
+        enemies.update()
+        enemies.draw(screen)
+        score.update(screen)
+
         pg.display.update()
+        tmr += 1
         clock.tick(FPS)
 
 
