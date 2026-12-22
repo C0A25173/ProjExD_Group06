@@ -4,7 +4,7 @@ import sys
 import pygame as pg
 
 
-WIDTH, HEIGHT = 1100, 650  # ウィンドウの大きさ
+WIDTH, HEIGHT = 650,1100  # ウィンドウの大きさ
 FPS = 50
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
