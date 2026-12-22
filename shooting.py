@@ -28,11 +28,27 @@ class Bird:
     """
     def __init__(self) -> None:
         # : こうかとん画像を読み込む
+        img = pg.image.load("fig/3.png")
+        self.img = pg.transform.rotozoom(img, -90, 0.9)
         self.rect = pg.Rect(WIDTH // 2, HEIGHT - 100, 50, 50)  # 仮の位置
 
-    def update(self, screen: pg.Surface) -> None:
+    def update(self, key_lst: pg.key.ScancodeWrapper, screen: pg.Surface) -> None:
         # : こうかとんを移動させて描画する
-        pass
+        speed = 5
+        x = 0
+        y = 0
+
+        if key_lst[pg.K_UP]:
+            y -= speed
+        if key_lst[pg.K_DOWN]:
+            y += speed
+        if key_lst[pg.K_LEFT]:
+            x -= speed
+        if key_lst[pg.K_RIGHT]:
+            x += speed
+
+        self.rect.move_ip((x, y))
+        screen.blit(self.img, self.rect)
 
 
 class Bullet(pg.sprite.Sprite):
@@ -93,13 +109,15 @@ def main() -> None:
             if event.type == pg.QUIT:
                 return
 
+        key_lst = pg.key.get_pressed()
+
         # : 弾を自動で発射する
 
         # : 敵機を出現させる
 
         screen.fill((0, 0, 0))
         background.update(screen)
-        bird.update(screen)
+        bird.update(key_lst, screen)
         bullets.update()
         bullets.draw(screen)
         enemies.update()
