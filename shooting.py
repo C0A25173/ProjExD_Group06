@@ -1,4 +1,5 @@
 import os
+import random
 import sys
 
 import pygame as pg
@@ -6,6 +7,7 @@ import pygame as pg
 
 WIDTH, HEIGHT = 1100, 650  # ウィンドウの大きさ
 FPS = 50
+ENEMY_INTERVAL = 50  # 敵機の出現間隔（フレーム数）
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
 
@@ -53,12 +55,26 @@ class Enemy(pg.sprite.Sprite):
     敵機に関するクラス（担当：CAI）
     """
     def __init__(self) -> None:
+        """
+        画面上端のランダムな位置に敵機を生成する
+        """
         super().__init__()
-        # : self.image と self.rect を作る
+        color = random.choice([(230, 70, 70), (170, 90, 230), (70, 200, 120)])  # 機体の色
+        self.image = pg.Surface((60, 50), pg.SRCALPHA)  # 透明な下地
+        pg.draw.polygon(self.image, color,
+                        [(30, 50), (0, 10), (18, 16), (30, 0), (42, 16), (60, 10)])  # 下向きの機体
+        pg.draw.circle(self.image, (255, 230, 120), (30, 24), 7)  # 操縦席
+        x = random.randint(50, WIDTH - 50)
+        self.rect = self.image.get_rect(midbottom=(x, 0))
+        self.speed = random.randint(2, 5)  # 落下速度
 
     def update(self) -> None:
-        # : 敵機を移動させ，画面外に出たら削除する
-        pass
+        """
+        敵機を下に移動させ，画面外に出たら削除する
+        """
+        self.rect.move_ip(0, self.speed)
+        if self.rect.top > HEIGHT:
+            self.kill()
 
 
 class Score:
@@ -96,6 +112,9 @@ def main() -> None:
         # : 弾を自動で発射する
 
         # : 敵機を出現させる
+
+        if tmr % ENEMY_INTERVAL == 0:
+            enemies.add(Enemy())
 
         screen.fill((0, 0, 0))
         background.update(screen)
