@@ -1,11 +1,12 @@
 import os
+import random
 import sys
-
 import pygame as pg
 
 
 WIDTH, HEIGHT = 650,800  # ウィンドウの大きさ
 FPS = 50
+ENEMY_INTERVAL = 50
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
 
@@ -101,13 +102,27 @@ class Enemy(pg.sprite.Sprite):
     敵機に関するクラス（担当：CAI）
     """
     def __init__(self) -> None:
+        """
+        大・中・小のいずれかの敵機を画面上端に生成する
+        """
         super().__init__()
-        # : self.image と self.rect を作る
+        name, speed = random.choices(
+            [("enemy1", 5), ("enemy2", 3), ("enemy3_n2", 1)],  # 画像名と速度
+            weights=[6, 3, 1],  # 大きい敵ほど出にくい
+        )[0]
+        self.image = pg.image.load(f"fig2/{name}.png").convert_alpha()
+        half = self.image.get_width() // 2
+        x = random.randint(half, WIDTH - half)  # 左右にはみ出さない位置
+        self.rect = self.image.get_rect(midbottom=(x, 0))
+        self.speed = speed
 
     def update(self) -> None:
-        # : 敵機を移動させ，画面外に出たら削除する
-        pass
-
+        """
+        敵機を下に移動させ，画面外に出たら削除する
+        """
+        self.rect.move_ip(0, self.speed)
+        if self.rect.top > HEIGHT:
+            self.kill()
 
 class Score:
     """
@@ -145,6 +160,8 @@ def main() -> None:
         # : 弾を自動で発射する
 
         # : 敵機を出現させる
+        if tmr % ENEMY_INTERVAL == 0:
+            enemies.add(Enemy())
 
         screen.fill((0, 0, 0))
         background.update(screen)
@@ -152,6 +169,7 @@ def main() -> None:
         bullets.update()
         bullets.draw(screen)
         enemies.update()
+        pg.sprite.groupcollide(enemies, bullets, True, True)  #敵機と弾の衝突判定
         enemies.draw(screen)
         score.update(screen)
 
