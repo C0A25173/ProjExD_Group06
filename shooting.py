@@ -15,11 +15,20 @@ class Background:
     """
     def __init__(self) -> None:
         # : 背景画像を読み込む
-        pass
+        self.bg_img = pg.transform.scale(pg.image.load("fig/pg_bg.jpg"), (WIDTH, HEIGHT))
+        # つなぎ目を消すため、上下反転した画像も用意する
+        self.bg_img_flip = pg.transform.flip(self.bg_img, False, True)
+        self.bg_y = 0      # : スクロール用のY座標
+        self.speed = 2     # : スクロール速度
 
     def update(self, screen: pg.Surface) -> None:
         # : 背景を動かして描画する
-        pass
+        # : 背景を下に移動し、2枚分進んだら0に戻す
+        self.bg_y = (self.bg_y + self.speed) % (HEIGHT * 2)
+        # : 3枚並べて隙間とつなぎ目が無いように描画する
+        screen.blit(self.bg_img, [0, self.bg_y])
+        screen.blit(self.bg_img_flip, [0, self.bg_y - HEIGHT])
+        screen.blit(self.bg_img, [0, self.bg_y - HEIGHT * 2])
 
 
 class Bird:
