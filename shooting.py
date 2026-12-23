@@ -188,7 +188,51 @@ class Score:
         self.image = self.font.render(f"Score: {self.value}", 0, self.color)
         screen.blit(self.image, self.rect)
 
+class TitleScreen:
+    """
+    タイトル画面に関するクラス（担当：チョウ）
+    """
+    def __init__(self) -> None:
+        """
+         アニメーション画像，ボタン画像，タイマーを用意する
+        """
+        self.images = [pg.image.load(f"fig2/title/{i}.jpg") for i in range(40)]
+        self.start_img = pg.image.load("fig2/start.png")
+        self.start_rect = self.start_img.get_rect(center=(180, 750))
+        self.exit_img = pg.image.load("fig2/exit.png")
+        self.exit_rect = self.exit_img.get_rect(center=(470, 750))
+        self.timer = 0
 
+    def draw(self, screen: pg.Surface) -> None:
+        """
+        タイトル画面のアニメーションとボタンを描画する
+        引数 screen：画面Surface
+        """
+        self.timer += 1
+        index = self.timer // 2 % len(self.images)  # 2フレームごとに画像を切り替える
+        screen.blit(self.images[index], (0, 0))
+        screen.blit(self.start_img, self.start_rect)
+        screen.blit(self.exit_img, self.exit_rect)
+
+    def run(self, screen: pg.Surface, clock: pg.time.Clock) -> bool:
+        """
+        ボタンかスペースキーが押されるまで，タイトル画面を表示する
+        戻り値：ゲームを始めるならTrue，閉じるならFalse
+        """
+        while True:
+            for event in pg.event.get():
+                if event.type == pg.QUIT:
+                    return False
+                if event.type == pg.KEYDOWN and event.key == pg.K_SPACE:
+                    return True
+                if event.type == pg.MOUSEBUTTONDOWN:
+                    if self.start_rect.collidepoint(event.pos):
+                        return True
+                    if self.exit_rect.collidepoint(event.pos):
+                        return False
+            self.draw(screen)
+            pg.display.update()
+            clock.tick(FPS)
 def main() -> None:
     """
     ゲームのメインループ
@@ -203,9 +247,11 @@ def main() -> None:
     enemies = pg.sprite.Group()
 
     explosions = pg.sprite.Group()
-    
     score = Score()
     tmr = 0
+    title_screen = TitleScreen()
+    if not title_screen.run(screen, clock):
+        return
 
     while True:
         for event in pg.event.get():
