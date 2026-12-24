@@ -1,6 +1,7 @@
 import os
 import random
 import sys
+import time
 import pygame as pg
 
 
@@ -41,6 +42,15 @@ class Bird:
         img = pg.image.load("fig/3.png")
         self.img = pg.transform.rotozoom(img, -90, 0.9)
         self.rect = pg.Rect(WIDTH // 2, HEIGHT - 100, 50, 50)  # 仮の位置
+
+    def change_img(self, num: int, screen: pg.Surface):
+        """
+        こうかとん画像を切り替え，画面に転送する
+        引数1 num：こうかとん画像ファイル名の番号
+        引数2 screen：画面Surface
+        """
+        self.img = pg.transform.rotozoom(pg.image.load(f"fig/{num}.png"), 0, 0.9)
+        screen.blit(self.img, self.rect)
 
     def update(self, key_lst: pg.key.ScancodeWrapper, screen: pg.Surface) -> None:
         # : こうかとんを移動させて描画する
@@ -233,6 +243,7 @@ class TitleScreen:
             self.draw(screen)
             pg.display.update()
             clock.tick(FPS)
+
 def main() -> None:
     """
     ゲームのメインループ
@@ -245,7 +256,6 @@ def main() -> None:
     bullets = pg.sprite.Group()
     weapon = AutoShooter(interval=25, speed=7)  #初期の弾速を設定する
     enemies = pg.sprite.Group()
-
     explosions = pg.sprite.Group()
     score = Score()
     tmr = 0
@@ -269,7 +279,15 @@ def main() -> None:
 
         screen.fill((0, 0, 0))
         background.update(screen)
-        bird.update(key_lst, screen)
+        # 当たり判定を先にチェックする
+        over = any(bird.rect.colliderect(enemy.rect) for enemy in enemies)
+
+        if over:
+            # ゲームオーバー時に通常画像を描画せず、正面の泣くこうかとんの画像だけ描画する
+            bird.change_img(8, screen)
+        else:
+            bird.update(key_lst, screen)
+
         bullets.update()
         bullets.draw(screen)
         enemies.update()
@@ -281,6 +299,15 @@ def main() -> None:
         explosions.update()
         explosions.draw(screen)
         score.update(screen)
+
+        if over:  # if or else文でゲームオーバーの画像と操作画像が重ならないようにする
+            # ゲームオーバー時に，こうかとん画像を切り替え，2秒間表示させる
+            fonto = pg.font.Font(None, 80)
+            txt = fonto.render("Game Over", True, (255, 0, 0))
+            screen.blit(txt, [WIDTH//2-150, HEIGHT//2])
+            pg.display.update()
+            time.sleep(2)
+            return
 
         pg.display.update()
         tmr += 1
